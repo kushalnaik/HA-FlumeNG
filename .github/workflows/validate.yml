@@ -28,13 +28,19 @@ jobs:
           category: integration
 
   tests:
-    name: Tests
+    name: Tests (Home Assistant ${{ matrix.homeassistant }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # pinned: the versions in requirements_test.txt.
+        # latest: the newest Home Assistant release, to catch breaking changes.
+        homeassistant: [pinned, latest]
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-        with:
-          python-version: "3.14"
-      - run: uv venv
+      - run: uv venv --python ">=3.14"
       - run: uv pip install -r requirements_test.txt
-      - run: uv run --no-project pytest
+      - if: matrix.homeassistant == 'latest'
+        run: uv pip install --upgrade pytest-homeassistant
+      - run: .venv/bin/python -m pytest

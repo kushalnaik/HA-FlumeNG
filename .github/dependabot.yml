@@ -1,0 +1,14 @@
+version: 2
+updates:
+  # PyFlumeNG and the Home Assistant test helpers in requirements_test.txt.
+  # A PyFlumeNG bump also needs the same version in
+  # custom_components/flume/manifest.json; a test fails until they match.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

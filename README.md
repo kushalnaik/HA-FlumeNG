@@ -88,7 +88,7 @@ integration.
 ```shell
 uv venv --python 3.14
 uv pip install -r requirements_test.txt
-uv run --no-project pytest
+.venv/bin/python -m pytest
 ```
 
 ## Credits and license
