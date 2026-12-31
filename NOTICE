@@ -1,0 +1,7 @@
+HA-FlumeNG
+
+This project is derived from the Flume integration of Home Assistant
+(https://github.com/home-assistant/core, homeassistant/components/flume),
+Copyright the Home Assistant authors, licensed under the Apache License 2.0.
+
+It has been modified to use the PyFlumeNG library in place of PyFlume.
