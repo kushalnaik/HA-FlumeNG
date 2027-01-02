@@ -30,6 +30,9 @@ library. PyFlumeNG is a maintained fork that handles token renewal.
 - Requests use PyFlumeNG's async client on Home Assistant's shared HTTP
   session, instead of blocking calls in a thread pool.
 - The notification sensors look at the 50 most recent notifications.
+- The leak and high flow sensors are on only while a matching notification is
+  unread. Reading it in the Flume app turns the sensor off; the built-in
+  integration keeps it on until the notification is deleted.
 
 Everything else is unchanged: the seven water usage sensors, the connectivity,
 battery, leak and high flow binary sensors, the `flume.list_notifications`

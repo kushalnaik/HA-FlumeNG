@@ -20,15 +20,15 @@ SENSOR_LEAK = "binary_sensor.flume_sensor_sensor_location_leak_detected"
 SENSOR_HIGH_FLOW = "binary_sensor.flume_sensor_sensor_location_high_flow"
 
 
-def active_notification(event_rule_name: str) -> dict[str, Any]:
-    """Build a read but uncleared notification for the sensor device."""
+def notification(event_rule_name: str, *, read: bool = False) -> dict[str, Any]:
+    """Build a notification for the sensor device, unread unless told otherwise."""
     return {
         "id": 222222,
         "device_id": SENSOR_DEVICE["id"],
         "user_id": USER_ID,
         "type": 16,
         "message": f"{event_rule_name} triggered at Home.",
-        "read": True,
+        "read": read,
         "extra": {"event_rule_name": event_rule_name},
     }
 
@@ -72,9 +72,21 @@ async def test_binary_sensors(
 @pytest.mark.parametrize(
     ("notifications", "leak_state", "high_flow_state"),
     [
-        ([active_notification("Flume Smart Leak Alert")], STATE_ON, STATE_OFF),
-        ([active_notification("High Flow Alert")], STATE_OFF, STATE_ON),
-        ([active_notification("Bridge Disconnection")], STATE_OFF, STATE_OFF),
+        ([notification("Flume Smart Leak Alert")], STATE_ON, STATE_OFF),
+        ([notification("High Flow Alert")], STATE_OFF, STATE_ON),
+        ([notification("Bridge Disconnection")], STATE_OFF, STATE_OFF),
+        # A notification that was read in the Flume app no longer counts.
+        ([notification("Flume Smart Leak Alert", read=True)], STATE_OFF, STATE_OFF),
+        ([notification("High Flow Alert", read=True)], STATE_OFF, STATE_OFF),
+        # An unread notification still counts next to a read one of another rule.
+        (
+            [
+                notification("High Flow Alert"),
+                notification("Flume Smart Leak Alert", read=True),
+            ],
+            STATE_OFF,
+            STATE_ON,
+        ),
     ],
 )
 async def test_notification_binary_sensors(
@@ -83,7 +95,7 @@ async def test_notification_binary_sensors(
     leak_state: str,
     high_flow_state: str,
 ) -> None:
-    """Test an uncleared notification turns on the matching binary sensor."""
+    """Test only an unread notification turns on the matching binary sensor."""
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
 

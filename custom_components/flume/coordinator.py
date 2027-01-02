@@ -158,9 +158,10 @@ class FlumeNotificationDataUpdateCoordinator(DataUpdateCoordinator[None]):
     async def _async_update_data(self) -> None:
         """Query flume for notification list."""
         LOGGER.debug("Updating Flume Notification")
-        # Get notifications (read or unread).
-        # The related binary sensors (leak detected, high flow)
-        # will be active until the notification is deleted in the Flume app.
+        # Get notifications (read or unread), so the list_notifications action
+        # can return them all. The related binary sensors (leak detected, high
+        # flow) are active only while a matching notification is unread, so
+        # reading it in the Flume app turns the sensor off.
         notifications = await _async_call_flume(
             self.client.list_notifications(
                 read=None, sort_direction="DESC", limit=NOTIFICATION_LIMIT
@@ -173,7 +174,8 @@ class FlumeNotificationDataUpdateCoordinator(DataUpdateCoordinator[None]):
 
         for notification in self.notifications:
             if (
-                not notification.get("device_id")
+                notification.get("read")
+                or not notification.get("device_id")
                 or not notification.get("extra")
                 or "event_rule_name" not in notification["extra"]
             ):
